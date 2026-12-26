@@ -1,0 +1,319 @@
+/* KPI cards and interactive 4-way intersection visual */
+
+.kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 14px;
+}
+
+.kpi-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-md);
+    padding: 15px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    transition: border-color var(--transition), transform var(--transition);
+}
+
+.kpi-card:hover {
+    border-color: var(--border-strong);
+    transform: translateY(-1px);
+}
+
+.kpi-label {
+    font-size: 11.5px;
+    color: var(--text-muted);
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+
+.kpi-value {
+    font-size: 26px;
+    font-weight: 700;
+    color: var(--text-primary);
+    line-height: 1.15;
+    font-variant-numeric: tabular-nums;
+}
+
+.kpi-meta {
+    font-size: 11.5px;
+    color: var(--text-secondary);
+}
+
+.kpi-accent-blue { border-top: 2px solid var(--accent-blue); }
+.kpi-accent-cyan { border-top: 2px solid var(--accent-cyan); }
+.kpi-accent-green { border-top: 2px solid var(--accent-green); }
+.kpi-accent-amber { border-top: 2px solid var(--accent-amber); }
+.kpi-accent-red { border-top: 2px solid var(--accent-red); }
+
+/* Overview split layout */
+.overview-split {
+    display: grid;
+    grid-template-columns: 1.35fr 1fr;
+    gap: 16px;
+}
+
+/* Interactive Four-Way Intersection Diagram */
+.intersection-wrap {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    min-height: 360px;
+    max-height: 460px;
+    background: #0a1426;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--border-subtle);
+    overflow: hidden;
+}
+
+.road-v, .road-h {
+    position: absolute;
+    background: #1c2433;
+}
+
+.road-v {
+    top: 0;
+    bottom: 0;
+    left: 37%;
+    width: 26%;
+    border-left: 2px solid #2e3b52;
+    border-right: 2px solid #2e3b52;
+}
+
+.road-h {
+    left: 0;
+    right: 0;
+    top: 34%;
+    height: 32%;
+    border-top: 2px solid #2e3b52;
+    border-bottom: 2px solid #2e3b52;
+}
+
+.road-center-box {
+    position: absolute;
+    left: 37%;
+    top: 34%;
+    width: 26%;
+    height: 32%;
+    background: #222c3e;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    z-index: 3;
+    border: 1px dashed rgba(148, 163, 184, 0.25);
+}
+
+.center-phase {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: var(--text-secondary);
+    text-transform: uppercase;
+}
+
+.center-active-dir {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin: 2px 0;
+}
+
+.center-timer {
+    font-size: 26px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    color: var(--accent-green);
+}
+
+.center-timer.YELLOW { color: var(--accent-amber); }
+.center-timer.ALL_RED, .center-timer.SAFE_STOP { color: var(--accent-red); }
+
+.road-dash-v {
+    position: absolute;
+    left: 50%;
+    top: 0;
+    bottom: 0;
+    width: 2px;
+    transform: translateX(-50%);
+    background: repeating-linear-gradient(
+        to bottom,
+        rgba(245, 198, 66, 0.55) 0,
+        rgba(245, 198, 66, 0.55) 12px,
+        transparent 12px,
+        transparent 24px
+    );
+}
+
+.road-dash-h {
+    position: absolute;
+    top: 50%;
+    left: 0;
+    right: 0;
+    height: 2px;
+    transform: translateY(-50%);
+    background: repeating-linear-gradient(
+        to right,
+        rgba(245, 198, 66, 0.55) 0,
+        rgba(245, 198, 66, 0.55) 12px,
+        transparent 12px,
+        transparent 24px
+    );
+}
+
+/* Lane approach info pods inside intersection */
+.approach-pod {
+    position: absolute;
+    z-index: 4;
+    background: rgba(13, 21, 38, 0.92);
+    border: 1px solid var(--border-strong);
+    border-radius: 10px;
+    padding: 8px 11px;
+    min-width: 122px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
+}
+
+.approach-pod.NORTH { top: 14px; left: 50%; transform: translateX(-50%); }
+.approach-pod.SOUTH { bottom: 14px; left: 50%; transform: translateX(-50%); }
+.approach-pod.WEST { left: 14px; top: 50%; transform: translateY(-50%); }
+.approach-pod.EAST { right: 14px; top: 50%; transform: translateY(-50%); }
+
+.signal-housing {
+    background: #070b14;
+    border: 1px solid #334155;
+    border-radius: 8px;
+    padding: 4px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.signal-lamp {
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    background: #1e293b;
+    transition: background 0.2s ease, box-shadow 0.2s ease;
+}
+
+.signal-lamp.red.on {
+    background: #ef4444;
+    box-shadow: 0 0 10px rgba(239, 68, 68, 0.85);
+}
+
+.signal-lamp.yellow.on {
+    background: #f59e0b;
+    box-shadow: 0 0 10px rgba(245, 158, 11, 0.85);
+}
+
+.signal-lamp.green.on {
+    background: #22c55e;
+    box-shadow: 0 0 10px rgba(34, 197, 94, 0.85);
+}
+
+.pod-meta {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.pod-dir {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    color: var(--text-secondary);
+}
+
+.pod-count {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--text-primary);
+    line-height: 1.1;
+}
+
+.pod-wait {
+    font-size: 10.5px;
+    color: var(--text-muted);
+}
+
+/* Lane cards */
+.lane-card {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-sm);
+    padding: 12px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.lane-card-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.lane-card-dir {
+    font-weight: 700;
+    font-size: 13px;
+    letter-spacing: 0.04em;
+}
+
+.lane-stats-row {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    color: var(--text-secondary);
+}
+
+/* Signal phase queue list */
+.phase-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 12px;
+    border-radius: var(--radius-sm);
+    background: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    margin-bottom: 8px;
+}
+
+.phase-order {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: rgba(59, 130, 246, 0.16);
+    color: #60a5fa;
+    font-size: 12px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.telemetry-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--border-subtle);
+    font-size: 12.5px;
+}
+
+.telemetry-row:last-child { border-bottom: none; }
+
+@media (max-width: 1260px) {
+    .kpi-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .overview-split { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 720px) {
+    .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .approach-pod { min-width: 96px; padding: 6px 8px; }
+}

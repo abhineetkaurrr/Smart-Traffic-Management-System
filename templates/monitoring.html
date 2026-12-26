@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+{% block title %}Live Traffic Monitoring | Smart Traffic Management System{% endblock %}
+{% block page_title %}Live Traffic Monitoring{% endblock %}
+
+{% block content %}
+<div class="source-status-bar">
+    <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+        <span class="badge badge-blue" id="monModeBadge">IDLE</span>
+        <span id="monSourceLabel" style="color:var(--text-secondary);font-size:13px;">Standby</span>
+    </div>
+    <div style="display:flex;align-items:center;gap:16px;font-size:12.5px;" class="mono">
+        <span>FPS: <strong id="monFps">0.0</strong></span>
+        <span>Frames: <strong id="monFrames">0</strong></span>
+        <span>Tracked: <strong id="monTracked">0</strong></span>
+        <span>Total: <strong id="monTotal">0</strong></span>
+    </div>
+</div>
+
+<div class="monitoring-layout">
+    <div class="card">
+        <div class="card-header">
+            <div>
+                <h2 class="card-title">Processed Stream Viewport</h2>
+                <p class="card-subtitle">YOLOv8 bounding boxes, tracking IDs, lane ROIs, or clearly labeled Demo Simulation</p>
+            </div>
+            <span class="badge badge-green" id="monStreamSignal">N: GREEN</span>
+        </div>
+
+        <div class="stream-viewport">
+            <img id="videoFeedImg" src="{{ url_for('monitoring.video_feed') }}" alt="Live Traffic Stream">
+        </div>
+
+        <div class="controls-bar">
+            <button class="btn btn-primary" id="btnStartDemo">Start Demo Simulation</button>
+            <button class="btn btn-success" id="btnStartWebcam">Start Webcam</button>
+            <input type="number" id="webcamIndex" class="form-control" value="0" min="0" max="10" style="width:70px;" title="Camera index">
+            <button class="btn btn-danger" id="btnStopStream">Stop Processing</button>
+        </div>
+
+        <div id="monErrorBanner" class="badge badge-red mt-16" style="display:none;width:100%;justify-content:flex-start;text-transform:none;padding:10px 14px;border-radius:8px;white-space:normal;"></div>
+    </div>
+
+    <div style="display:flex;flex-direction:column;gap:16px;">
+        <div class="card">
+            <h2 class="card-title">Upload Traffic Video</h2>
+            <p class="card-subtitle mb-16">Runs real YOLOv8 + ByteTrack inference in a background thread.</p>
+            <div class="dropzone" id="videoDropzone">
+                <div class="dropzone-title">Drop MP4 / AVI / MOV / MKV video here</div>
+                <div class="dropzone-sub">or click to browse from your computer</div>
+                <input type="file" id="videoFileInput" accept=".mp4,.avi,.mov,.mkv,.webm" hidden>
+            </div>
+            <div style="margin-top:10px;display:flex;align-items:center;justify-content:space-between;font-size:12px;">
+                <label style="color:var(--text-secondary);display:flex;align-items:center;gap:6px;cursor:pointer;">
+                    <input type="checkbox" id="videoLoopCheckbox" checked> Loop playback
+                </label>
+                <span id="videoUploadStatus" class="mono" style="color:var(--text-muted);"></span>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2 class="card-title">Upload Traffic Image</h2>
+            <p class="card-subtitle mb-16">Run single-frame YOLOv8 detection and inspect bounding boxes.</p>
+            <div class="dropzone" id="imageDropzone">
+                <div class="dropzone-title">Drop JPG / PNG / WEBP traffic image here</div>
+                <div class="dropzone-sub">or click to analyze immediately</div>
+                <input type="file" id="imageFileInput" accept=".jpg,.jpeg,.png,.bmp,.webp" hidden>
+            </div>
+            <div id="imageResultArea" class="image-result-box" style="display:none;">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-top:12px;">
+                    <span class="badge badge-green">YOLOv8 RESULT</span>
+                    <span class="mono" id="imageResultMeta" style="font-size:11.5px;color:var(--text-secondary);"></span>
+                </div>
+                <img id="imageResultImg" alt="Annotated YOLOv8 Output">
+                <div class="grid-4 mt-16" style="gap:8px;" id="imageResultCounts"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card mt-16">
+    <div class="card-header">
+        <div>
+            <h2 class="card-title">Live Lane Density Snapshot</h2>
+            <p class="card-subtitle">Real-time direction counts driving the adaptive signal controller</p>
+        </div>
+    </div>
+    <div class="grid-4">
+        {% for d in ['NORTH', 'EAST', 'SOUTH', 'WEST'] %}
+        <div class="lane-card">
+            <div class="lane-card-top">
+                <span class="lane-card-dir">{{ d }}</span>
+                <span class="badge level-LOW" id="monLaneBadge-{{ d }}">LOW</span>
+            </div>
+            <div class="lane-stats-row">
+                <span>Count: <strong class="mono" id="monLaneCount-{{ d }}">0</strong></span>
+                <span class="mono" id="monLanePct-{{ d }}">0%</span>
+            </div>
+            <div class="progress-track">
+                <div class="progress-fill LOW" id="monLaneBar-{{ d }}" style="width:0%"></div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="{{ url_for('static', filename='js/monitoring.js') }}" defer></script>
+{% endblock %}

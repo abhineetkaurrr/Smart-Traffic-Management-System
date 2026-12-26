@@ -1,0 +1,154 @@
+{% extends "base.html" %}
+{% block title %}Overview | Smart Traffic Management System{% endblock %}
+{% block page_title %}Traffic Operations Overview{% endblock %}
+
+{% block content %}
+<div class="kpi-grid">
+    <div class="kpi-card kpi-accent-blue">
+        <span class="kpi-label">Total Vehicles</span>
+        <span class="kpi-value" id="kpiTotalVehicles">0</span>
+        <span class="kpi-meta"><span id="kpiTracked">0</span> currently tracked</span>
+    </div>
+    <div class="kpi-card kpi-accent-cyan">
+        <span class="kpi-label">Cars</span>
+        <span class="kpi-value" id="kpiCars">0</span>
+        <span class="kpi-meta">Unique counted</span>
+    </div>
+    <div class="kpi-card kpi-accent-amber">
+        <span class="kpi-label">Motorcycles</span>
+        <span class="kpi-value" id="kpiMotorcycles">0</span>
+        <span class="kpi-meta">Two-wheelers</span>
+    </div>
+    <div class="kpi-card kpi-accent-green">
+        <span class="kpi-label">Buses</span>
+        <span class="kpi-value" id="kpiBuses">0</span>
+        <span class="kpi-meta">Transit vehicles</span>
+    </div>
+    <div class="kpi-card kpi-accent-red">
+        <span class="kpi-label">Trucks</span>
+        <span class="kpi-value" id="kpiTrucks">0</span>
+        <span class="kpi-meta">Heavy vehicles</span>
+    </div>
+</div>
+
+<div class="overview-split mt-16">
+    <div class="card">
+        <div class="card-header">
+            <div>
+                <h2 class="card-title">Simulated Four-Way Intersection</h2>
+                <p class="card-subtitle">Real-time signal heads, waiting queues, and countdown timer (simulation mode)</p>
+            </div>
+            <span class="badge badge-blue" id="signalModeBadge">ADAPTIVE</span>
+        </div>
+
+        <div class="intersection-wrap" id="intersectionWidget">
+            <div class="road-v"><div class="road-dash-v"></div></div>
+            <div class="road-h"><div class="road-dash-h"></div></div>
+
+            <div class="road-center-box">
+                <div class="center-phase" id="centerPhaseLabel">GREEN</div>
+                <div class="center-active-dir" id="centerActiveDir">NORTH</div>
+                <div class="center-timer mono" id="centerTimer">10s</div>
+            </div>
+
+            {% for d in ['NORTH', 'EAST', 'SOUTH', 'WEST'] %}
+            <div class="approach-pod {{ d }}" id="pod-{{ d }}">
+                <div class="signal-housing">
+                    <span class="signal-lamp red" id="lamp-{{ d }}-RED"></span>
+                    <span class="signal-lamp yellow" id="lamp-{{ d }}-YELLOW"></span>
+                    <span class="signal-lamp green" id="lamp-{{ d }}-GREEN"></span>
+                </div>
+                <div class="pod-meta">
+                    <span class="pod-dir">{{ d }}</span>
+                    <span class="pod-count mono" id="podCount-{{ d }}">0</span>
+                    <span class="pod-wait" id="podWait-{{ d }}">Wait: 0s</span>
+                    <span class="badge level-LOW" id="podLevel-{{ d }}" style="padding:2px 6px;font-size:9.5px;">LOW</span>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <div class="card" style="display:flex;flex-direction:column;gap:14px;">
+        <div>
+            <div class="card-header" style="margin-bottom:8px;">
+                <div>
+                    <h2 class="card-title">Lane Density Status</h2>
+                    <p class="card-subtitle">Overall congestion: <strong id="overallDensityPct">0%</strong> (<span id="overallDensityLevel">LOW</span>)</p>
+                </div>
+                <span class="badge level-LOW" id="overallDensityBadge">LOW</span>
+            </div>
+
+            <div class="grid-2" style="gap:10px;">
+                {% for d in ['NORTH', 'EAST', 'SOUTH', 'WEST'] %}
+                <div class="lane-card">
+                    <div class="lane-card-top">
+                        <span class="lane-card-dir">{{ d }}</span>
+                        <span class="badge level-LOW" id="laneBadge-{{ d }}">LOW</span>
+                    </div>
+                    <div class="lane-stats-row">
+                        <span>Vehicles: <strong class="mono" id="laneCount-{{ d }}">0</strong></span>
+                        <span class="mono" id="lanePct-{{ d }}">0%</span>
+                    </div>
+                    <div class="progress-track">
+                        <div class="progress-fill LOW" id="laneBar-{{ d }}" style="width:0%"></div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <div>
+            <h3 class="card-title" style="margin-bottom:6px;">System Telemetry</h3>
+            <div class="telemetry-row">
+                <span style="color:var(--text-secondary)">Active Signal Direction</span>
+                <strong class="mono" id="teleActiveDir">NORTH</strong>
+            </div>
+            <div class="telemetry-row">
+                <span style="color:var(--text-secondary)">Remaining Green / Phase Time</span>
+                <strong class="mono" id="teleRemaining">10.0s</strong>
+            </div>
+            <div class="telemetry-row">
+                <span style="color:var(--text-secondary)">Processed Frames</span>
+                <strong class="mono" id="teleFrames">0</strong>
+            </div>
+            <div class="telemetry-row">
+                <span style="color:var(--text-secondary)">Processing FPS</span>
+                <strong class="mono" id="teleFps">0.0 FPS</strong>
+            </div>
+            <div class="telemetry-row">
+                <span style="color:var(--text-secondary)">Inference Device</span>
+                <strong class="mono" id="teleDevice">cpu</strong>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="grid-2 mt-16">
+    <div class="card">
+        <div class="card-header">
+            <div>
+                <h2 class="card-title">Upcoming Signal Phases</h2>
+                <p class="card-subtitle">Fair adaptive priority order (density + queue + wait time)</p>
+            </div>
+            <a href="{{ url_for('dashboard.signals_page') }}" class="btn btn-sm btn-outline">Manage Signals</a>
+        </div>
+        <div id="upcomingPhasesList">
+            <p class="card-subtitle">Waiting for signal schedule updates...</p>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-header">
+            <div>
+                <h2 class="card-title">Vehicle Category Distribution</h2>
+                <p class="card-subtitle">Cumulative unique detections in the active session</p>
+            </div>
+            <a href="{{ url_for('analytics.analytics_page') }}" class="btn btn-sm btn-outline">Full Analytics</a>
+        </div>
+        <div class="chart-box-sm">
+            <canvas id="overviewCategoryChart"></canvas>
+        </div>
+    </div>
+</div>
+{% endblock %}

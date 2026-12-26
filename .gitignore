@@ -1,0 +1,56 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+*.egg-info/
+dist/
+build/
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Virtual environments
+venv/
+.venv/
+env/
+ENV/
+
+# Environment & secrets
+.env
+*.local
+
+# IDE / OS
+.vscode/
+.idea/
+*.swp
+Thumbs.db
+Desktop.ini
+.DS_Store
+
+# Model weights (downloaded automatically into models/)
+models/*.pt
+models/*.onnx
+models/*.engine
+!models/.gitkeep
+
+# Runtime data, uploads, processed outputs, exports, and SQLite DB
+data/*.db
+data/*.db-journal
+data/*.db-wal
+data/*.sqlite
+data/*.sqlite3
+data/uploads/*
+data/processed/*
+data/exports/*
+data/samples/*.mp4
+data/samples/*.avi
+data/samples/*.mov
+!data/uploads/.gitkeep
+!data/processed/.gitkeep
+!data/exports/.gitkeep
+!data/samples/.gitkeep
+
+# Logs
+*.log
+logs/

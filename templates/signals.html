@@ -1,0 +1,130 @@
+{% extends "base.html" %}
+{% block title %}Signal Management | Smart Traffic Management System{% endblock %}
+{% block page_title %}Adaptive Signal Management (Simulation Only){% endblock %}
+
+{% block content %}
+<div class="grid-2">
+    <div class="card">
+        <div class="card-header">
+            <div>
+                <h2 class="card-title">Live Intersection State</h2>
+                <p class="card-subtitle" id="sigReasonText">Adaptive scheduling active</p>
+            </div>
+            <div style="display:flex;gap:8px;align-items:center;">
+                <span class="badge badge-green" id="sigSafetyBadge">SAFETY OK</span>
+                <span class="badge badge-blue" id="sigModeBadge">ADAPTIVE</span>
+            </div>
+        </div>
+
+        <div class="intersection-wrap" style="max-height:390px;">
+            <div class="road-v"><div class="road-dash-v"></div></div>
+            <div class="road-h"><div class="road-dash-h"></div></div>
+            <div class="road-center-box">
+                <div class="center-phase" id="centerPhaseLabel">GREEN</div>
+                <div class="center-active-dir" id="centerActiveDir">NORTH</div>
+                <div class="center-timer mono" id="centerTimer">10s</div>
+            </div>
+            {% for d in ['NORTH', 'EAST', 'SOUTH', 'WEST'] %}
+            <div class="approach-pod {{ d }}">
+                <div class="signal-housing">
+                    <span class="signal-lamp red" id="lamp-{{ d }}-RED"></span>
+                    <span class="signal-lamp yellow" id="lamp-{{ d }}-YELLOW"></span>
+                    <span class="signal-lamp green" id="lamp-{{ d }}-GREEN"></span>
+                </div>
+                <div class="pod-meta">
+                    <span class="pod-dir">{{ d }}</span>
+                    <span class="pod-count mono" id="podCount-{{ d }}">0</span>
+                    <span class="pod-wait" id="podWait-{{ d }}">Wait: 0s</span>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+
+        <div class="controls-bar" style="justify-content:space-between;">
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <button class="btn btn-danger" onclick="window.TrafficApp.safeStop()">Safe Stop (All RED)</button>
+                <button class="btn btn-success" onclick="window.TrafficApp.resumeAdaptive()">Resume Adaptive</button>
+            </div>
+            <span class="mono" style="font-size:12px;color:var(--text-muted);" id="sigTimingConfig">Min 10s | Max 45s | Y 3s | AR 2s</span>
+        </div>
+    </div>
+
+    <div style="display:flex;flex-direction:column;gap:16px;">
+        <div class="card">
+            <h2 class="card-title">Manual Override Control</h2>
+            <p class="card-subtitle mb-16">All overrides strictly transition through mandatory YELLOW and ALL-RED clearance intervals.</p>
+            <div class="form-group mb-16">
+                <label for="overrideDuration">Override Green Duration (seconds, optional)</label>
+                <input type="number" id="overrideDuration" class="form-control" min="5" max="120" placeholder="Auto calculated">
+            </div>
+            <div class="grid-4" style="gap:8px;">
+                <button class="btn btn-primary" onclick="window.SignalUI.override('NORTH')">Force NORTH</button>
+                <button class="btn btn-primary" onclick="window.SignalUI.override('EAST')">Force EAST</button>
+                <button class="btn btn-primary" onclick="window.SignalUI.override('SOUTH')">Force SOUTH</button>
+                <button class="btn btn-primary" onclick="window.SignalUI.override('WEST')">Force WEST</button>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header">
+                <div>
+                    <h2 class="card-title">Upcoming Signal Phases</h2>
+                    <p class="card-subtitle">Anti-starvation guaranteed within bounded max-wait period</p>
+                </div>
+            </div>
+            <div id="upcomingPhasesList"></div>
+        </div>
+    </div>
+</div>
+
+<div class="card mt-16">
+    <div class="card-header">
+        <div>
+            <h2 class="card-title">Waiting-Time &amp; Fairness Monitor</h2>
+            <p class="card-subtitle">Ensures low-density approaches are never starved indefinitely</p>
+        </div>
+    </div>
+    <div class="grid-4">
+        {% for d in ['NORTH', 'EAST', 'SOUTH', 'WEST'] %}
+        <div class="lane-card">
+            <div class="lane-card-top">
+                <span class="lane-card-dir">{{ d }}</span>
+                <span class="badge badge-muted" id="waitSigState-{{ d }}">RED</span>
+            </div>
+            <div class="telemetry-row"><span>Current Wait</span><strong class="mono" id="waitCurr-{{ d }}">0.0s</strong></div>
+            <div class="telemetry-row"><span>Average Wait</span><strong class="mono" id="waitAvg-{{ d }}">0.0s</strong></div>
+            <div class="telemetry-row"><span>Green Cycles</span><strong class="mono" id="waitCycles-{{ d }}">0</strong></div>
+            <div class="telemetry-row"><span>Total Green</span><strong class="mono" id="waitGreenTotal-{{ d }}">0s</strong></div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+<div class="card mt-16">
+    <div class="card-header">
+        <div>
+            <h2 class="card-title">Recent Signal Transitions</h2>
+            <p class="card-subtitle">Audit log of adaptive switches, clearance intervals, and manual overrides</p>
+        </div>
+    </div>
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>Time (UTC)</th>
+                    <th>From</th>
+                    <th>To</th>
+                    <th>Transition</th>
+                    <th>Duration</th>
+                    <th>Mode</th>
+                    <th>Wait at Switch</th>
+                    <th>Reason</th>
+                </tr>
+            </thead>
+            <tbody id="signalHistoryTableBody">
+                <tr><td colspan="8" style="text-align:center;color:var(--text-muted);">Loading transition history...</td></tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

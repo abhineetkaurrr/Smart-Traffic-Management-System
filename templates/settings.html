@@ -1,0 +1,189 @@
+{% extends "base.html" %}
+{% block title %}Settings | Smart Traffic Management System{% endblock %}
+{% block page_title %}System Settings &amp; Thresholds{% endblock %}
+
+{% block content %}
+<form id="settingsForm">
+    <div class="grid-2">
+        <div class="card">
+            <h2 class="card-title">YOLOv8 Detection Parameters</h2>
+            <p class="card-subtitle mb-16">Tune detection sensitivity and compute device preference.</p>
+            <div class="form-grid">
+                <div class="form-group">
+                    <label for="setConf">Confidence Threshold (0.05 – 0.95)</label>
+                    <input type="number" step="0.01" min="0.05" max="0.95" id="setConf" class="form-control" required>
+                </div>
+                <div class="form-group">
+                    <label for="setIou">IoU Threshold (0.10 – 0.95)</label>
+                    <input type="number" step="0.01" min="0.10" max="0.95" id="setIou" class="form-control" required>
+                </div>
+                <div class="form-group">
+                    <label for="setDevice">Device Preference</label>
+                    <select id="setDevice" class="form-control">
+                        <option value="auto">Auto (CUDA if available, else CPU)</option>
+                        <option value="cpu">CPU Only</option>
+                        <option value="cuda">CUDA GPU (with CPU fallback)</option>
+                    </select>
+                </div>
+                <div class="form-group" style="justify-content:center;">
+                    <label style="display:flex;align-items:center;gap:8px;cursor:pointer;margin-top:18px;">
+                        <input type="checkbox" id="setAutoDownload"> Auto-download yolov8n.pt weights
+                    </label>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2 class="card-title">Density Estimation &amp; Lane ROIs</h2>
+            <p class="card-subtitle mb-16">Adjust congestion thresholds and camera perspective preset.</p>
+            <div class="form-grid">
+                <div class="form-group">
+                    <label for="setLaneCap">Lane Capacity (vehicles)</label>
+                    <input type="number" min="1" max="200" id="setLaneCap" class="form-control" required>
+                </div>
+                <div class="form-group">
+                    <label for="setLanePreset">Camera Perspective Preset</label>
+                    <select id="setLanePreset" class="form-control">
+                        <option value="four_way_intersection">Four-Way Intersection</option>
+                        <option value="split_quadrants">Split Quadrants (4-Cam Grid)</option>
+                        <option value="top_down">Top-Down Aerial</option>
+                        <option value="single_road_vertical">Single Road Vertical</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="setLowT">LOW / MEDIUM Boundary (%)</label>
+                    <input type="number" step="1" min="1" max="90" id="setLowT" class="form-control" required>
+                </div>
+                <div class="form-group">
+                    <label for="setMedT">MEDIUM / HIGH Boundary (%)</label>
+                    <input type="number" step="1" min="2" max="95" id="setMedT" class="form-control" required>
+                </div>
+                <div class="form-group">
+                    <label for="setHighT">HIGH / CRITICAL Boundary (%)</label>
+                    <input type="number" step="1" min="3" max="100" id="setHighT" class="form-control" required>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card mt-16">
+        <h2 class="card-title">Adaptive Signal Timing &amp; Fairness Weights</h2>
+        <p class="card-subtitle mb-16">Configure safe phase durations and anti-starvation priority weights.</p>
+        <div class="form-grid" style="grid-template-columns:repeat(4, minmax(0, 1fr));">
+            <div class="form-group">
+                <label for="setMinGreen">Min Green (s)</label>
+                <input type="number" min="3" max="120" id="setMinGreen" class="form-control" required>
+            </div>
+            <div class="form-group">
+                <label for="setMaxGreen">Max Green (s)</label>
+                <input type="number" min="5" max="300" id="setMaxGreen" class="form-control" required>
+            </div>
+            <div class="form-group">
+                <label for="setYellow">Yellow Clearance (s)</label>
+                <input type="number" min="1" max="15" id="setYellow" class="form-control" required>
+            </div>
+            <div class="form-group">
+                <label for="setAllRed">All-Red Clearance (s)</label>
+                <input type="number" min="1" max="15" id="setAllRed" class="form-control" required>
+            </div>
+            <div class="form-group">
+                <label for="setMaxWait">Max Wait Limit (s)</label>
+                <input type="number" min="10" max="600" id="setMaxWait" class="form-control" required>
+                <span class="form-hint">Anti-starvation threshold</span>
+            </div>
+            <div class="form-group">
+                <label for="setWDensity">Weight: Density</label>
+                <input type="number" step="0.05" min="0" max="2" id="setWDensity" class="form-control" required>
+            </div>
+            <div class="form-group">
+                <label for="setWCount">Weight: Waiting Count</label>
+                <input type="number" step="0.05" min="0" max="2" id="setWCount" class="form-control" required>
+            </div>
+            <div class="form-group">
+                <label for="setWTime">Weight: Waiting Time</label>
+                <input type="number" step="0.05" min="0" max="2" id="setWTime" class="form-control" required>
+            </div>
+        </div>
+
+        <div style="display:flex;gap:10px;margin-top:18px;flex-wrap:wrap;">
+            <button type="submit" class="btn btn-primary">Save Settings</button>
+            <button type="button" class="btn btn-outline" id="btnResetSettings">Reset to Defaults</button>
+        </div>
+    </div>
+</form>
+
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+    const loadSettings = async () => {
+        try {
+            const res = await fetch("/api/settings");
+            const data = await res.json();
+            const s = data.settings;
+            document.getElementById("setConf").value = s.confidence_threshold;
+            document.getElementById("setIou").value = s.iou_threshold;
+            document.getElementById("setDevice").value = s.device_preference;
+            document.getElementById("setAutoDownload").checked = !!s.auto_download_model;
+            document.getElementById("setLaneCap").value = s.lane_capacity;
+            document.getElementById("setLanePreset").value = s.lane_preset === "custom" ? "four_way_intersection" : s.lane_preset;
+            document.getElementById("setLowT").value = s.density_low_threshold;
+            document.getElementById("setMedT").value = s.density_medium_threshold;
+            document.getElementById("setHighT").value = s.density_high_threshold;
+            document.getElementById("setMinGreen").value = s.min_green_seconds;
+            document.getElementById("setMaxGreen").value = s.max_green_seconds;
+            document.getElementById("setYellow").value = s.yellow_seconds;
+            document.getElementById("setAllRed").value = s.all_red_seconds;
+            document.getElementById("setMaxWait").value = s.max_wait_seconds;
+            document.getElementById("setWDensity").value = s.weight_density;
+            document.getElementById("setWCount").value = s.weight_waiting_count;
+            document.getElementById("setWTime").value = s.weight_waiting_time;
+        } catch (err) {
+            window.TrafficApp && window.TrafficApp.toast("Failed to load settings", "error");
+        }
+    };
+
+    document.getElementById("settingsForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const payload = {
+            confidence_threshold: parseFloat(document.getElementById("setConf").value),
+            iou_threshold: parseFloat(document.getElementById("setIou").value),
+            device_preference: document.getElementById("setDevice").value,
+            auto_download_model: document.getElementById("setAutoDownload").checked,
+            lane_capacity: parseInt(document.getElementById("setLaneCap").value, 10),
+            lane_preset: document.getElementById("setLanePreset").value,
+            density_low_threshold: parseFloat(document.getElementById("setLowT").value),
+            density_medium_threshold: parseFloat(document.getElementById("setMedT").value),
+            density_high_threshold: parseFloat(document.getElementById("setHighT").value),
+            min_green_seconds: parseInt(document.getElementById("setMinGreen").value, 10),
+            max_green_seconds: parseInt(document.getElementById("setMaxGreen").value, 10),
+            yellow_seconds: parseInt(document.getElementById("setYellow").value, 10),
+            all_red_seconds: parseInt(document.getElementById("setAllRed").value, 10),
+            max_wait_seconds: parseInt(document.getElementById("setMaxWait").value, 10),
+            weight_density: parseFloat(document.getElementById("setWDensity").value),
+            weight_waiting_count: parseFloat(document.getElementById("setWCount").value),
+            weight_waiting_time: parseFloat(document.getElementById("setWTime").value),
+        };
+        const res = await fetch("/api/settings", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload),
+        });
+        const data = await res.json();
+        if (res.ok && data.ok) {
+            window.TrafficApp.toast("Settings saved and applied live.", "success");
+        } else {
+            window.TrafficApp.toast(data.error || "Failed to save settings.", "error");
+        }
+    });
+
+    document.getElementById("btnResetSettings").addEventListener("click", async () => {
+        const res = await fetch("/api/settings/reset", { method: "POST" });
+        if (res.ok) {
+            await loadSettings();
+            window.TrafficApp.toast("Settings reset to defaults.", "info");
+        }
+    });
+
+    loadSettings();
+});
+</script>
+{% endblock %}

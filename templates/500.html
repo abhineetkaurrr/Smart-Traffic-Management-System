@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}500 Server Error | Smart Traffic Management System{% endblock %}
+{% block page_title %}Internal Server Error{% endblock %}
+{% block content %}
+<div class="card" style="text-align:center;padding:60px 24px;">
+    <div style="font-size:64px;font-weight:700;color:var(--accent-red);" class="mono">500</div>
+    <h2 style="margin:8px 0;">Unexpected Error</h2>
+    <p class="card-subtitle mb-16">An internal error occurred while processing the request. Check server logs for details.</p>
+    <a href="{{ url_for('dashboard.overview') }}" class="btn btn-primary">Return to Overview</a>
+</div>
+{% endblock %}

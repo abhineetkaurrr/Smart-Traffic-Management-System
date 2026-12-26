@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Smart Traffic Management System{% endblock %}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/monitoring.css') }}">
+    <script src="https://cdn.socket.io/4.7.5/socket.io.min.js" defer></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js" defer></script>
+    {% block extra_head %}{% endblock %}
+</head>
+<body>
+<div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-brand">
+            <img src="{{ url_for('static', filename='images/logo.png') }}" alt="SmartTraffic Logo" class="brand-logo">
+            <div>
+                <div class="brand-title">SmartTraffic AI</div>
+                <div class="brand-sub">YOLOv8 Control Center</div>
+            </div>
+        </div>
+
+        <nav class="sidebar-nav">
+            <div class="nav-section-label">Operations</div>
+            <a class="nav-link {% if active_page == 'overview' %}active{% endif %}" href="{{ url_for('dashboard.overview') }}">
+                <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
+                <span>Overview</span>
+            </a>
+            <a class="nav-link {% if active_page == 'monitoring' %}active{% endif %}" href="{{ url_for('monitoring.monitoring_page') }}">
+                <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 7l-7 5 7 5V7z"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>
+                <span>Live Traffic Monitoring</span>
+            </a>
+            <a class="nav-link {% if active_page == 'detection' %}active{% endif %}" href="{{ url_for('dashboard.detection_page') }}">
+                <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>
+                <span>Vehicle Detection</span>
+            </a>
+            <a class="nav-link {% if active_page == 'density' %}active{% endif %}" href="{{ url_for('dashboard.density_page') }}">
+                <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 20V10M12 20V4M6 20v-6"/></svg>
+                <span>Traffic Density</span>
+            </a>
+            <a class="nav-link {% if active_page == 'signals' %}active{% endif %}" href="{{ url_for('dashboard.signals_page') }}">
+                <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="7" y="2" width="10" height="20" rx="3"/><circle cx="12" cy="7" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="12" cy="17" r="1.5"/></svg>
+                <span>Signal Management</span>
+            </a>
+
+            <div class="nav-section-label">Insights &amp; System</div>
+            <a class="nav-link {% if active_page == 'analytics' %}active{% endif %}" href="{{ url_for('analytics.analytics_page') }}">
+                <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="M7 14l4-4 4 4 5-6"/></svg>
+                <span>Analytics &amp; Reports</span>
+            </a>
+            <a class="nav-link {% if active_page == 'settings' %}active{% endif %}" href="{{ url_for('settings.settings_page') }}">
+                <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 11-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 11-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 11-2.83-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 110-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 112.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 114 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 112.83 2.83l-.06.06A1.65 1.65 0 0019.4 9c.2.64.78 1.07 1.51 1.09H21a2 2 0 110 4h-.09c-.73.02-1.31.45-1.51 1.09z"/></svg>
+                <span>Settings</span>
+            </a>
+        </nav>
+
+        <div class="sidebar-footer">
+            <div class="sim-notice">
+                <span class="pulse-dot" style="background:#f59e0b"></span>
+                <span>SIMULATION ONLY</span>
+            </div>
+            <div style="margin-top:8px;">No live road hardware connected.</div>
+        </div>
+    </aside>
+
+    <div class="main-area">
+        <header class="topbar">
+            <div class="topbar-left">
+                <button class="menu-toggle" id="menuToggle" aria-label="Toggle Menu">&#9776;</button>
+                <h1 class="page-title">{% block page_title %}Overview{% endblock %}</h1>
+            </div>
+            <div class="topbar-right">
+                <span id="dataSourceBadge" class="badge badge-amber">
+                    <span class="badge-dot"></span>
+                    <span id="dataSourceText">SIMULATION</span>
+                </span>
+                <span id="systemStatusBadge" class="badge badge-muted">
+                    <span class="badge-dot"></span>
+                    <span id="systemStatusText">STANDBY</span>
+                </span>
+                <span id="socketBadge" class="badge badge-blue" title="Real-time WebSocket status">
+                    <span class="badge-dot"></span>
+                    <span id="socketStatusText">LIVE</span>
+                </span>
+                <button class="btn btn-sm btn-primary" onclick="window.TrafficApp && window.TrafficApp.startDemo()">Demo Mode</button>
+                <button class="btn btn-sm btn-danger" onclick="window.TrafficApp && window.TrafficApp.safeStop()">Safe Stop</button>
+            </div>
+        </header>
+
+        <main class="page-content">
+            {% block content %}{% endblock %}
+        </main>
+    </div>
+</div>
+
+<div class="toast-container" id="toastContainer"></div>
+
+<script src="{{ url_for('static', filename='js/dashboard.js') }}" defer></script>
+<script src="{{ url_for('static', filename='js/traffic_signals.js') }}" defer></script>
+{% block extra_scripts %}{% endblock %}
+</body>
+</html>

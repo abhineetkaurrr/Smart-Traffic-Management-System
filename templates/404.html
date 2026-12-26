@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}404 Not Found | Smart Traffic Management System{% endblock %}
+{% block page_title %}Page Not Found{% endblock %}
+{% block content %}
+<div class="card" style="text-align:center;padding:60px 24px;">
+    <div style="font-size:64px;font-weight:700;color:var(--accent-blue);" class="mono">404</div>
+    <h2 style="margin:8px 0;">Route Not Found</h2>
+    <p class="card-subtitle mb-16">The requested dashboard page does not exist.</p>
+    <a href="{{ url_for('dashboard.overview') }}" class="btn btn-primary">Return to Overview</a>
+</div>
+{% endblock %}

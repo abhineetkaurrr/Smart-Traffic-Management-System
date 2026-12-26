@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+{% block title %}Analytics &amp; Reports | Smart Traffic Management System{% endblock %}
+{% block page_title %}Analytics &amp; Reports{% endblock %}
+
+{% block content %}
+<div class="card mb-16">
+    <div style="display:flex;align-items:flex-end;justify-content:space-between;flex-wrap:wrap;gap:14px;">
+        <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end;">
+            <div class="form-group">
+                <label for="filterStartDate">Start Date</label>
+                <input type="date" id="filterStartDate" class="form-control">
+            </div>
+            <div class="form-group">
+                <label for="filterEndDate">End Date</label>
+                <input type="date" id="filterEndDate" class="form-control">
+            </div>
+            <button class="btn btn-primary" id="btnApplyAnalyticsFilter">Apply Filter</button>
+            <button class="btn btn-outline" id="btnResetAnalyticsFilter">Reset</button>
+        </div>
+
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <a class="btn btn-sm btn-success" id="btnExportDetections" href="{{ url_for('analytics.export_csv', dataset='detections') }}">Export Detections CSV</a>
+            <a class="btn btn-sm btn-outline" id="btnExportDensity" href="{{ url_for('analytics.export_csv', dataset='density') }}">Export Density CSV</a>
+            <a class="btn btn-sm btn-outline" id="btnExportSignals" href="{{ url_for('analytics.export_csv', dataset='signals') }}">Export Signals CSV</a>
+        </div>
+    </div>
+</div>
+
+<div class="grid-4 mb-16">
+    <div class="kpi-card kpi-accent-blue">
+        <span class="kpi-label">Logged Snapshots</span>
+        <span class="kpi-value mono" id="anRecordCount">0</span>
+        <span class="kpi-meta">SQLite database records</span>
+    </div>
+    <div class="kpi-card kpi-accent-green">
+        <span class="kpi-label">Peak Vehicles</span>
+        <span class="kpi-value mono" id="anPeakVehicles">0</span>
+        <span class="kpi-meta">Highest recorded total</span>
+    </div>
+    <div class="kpi-card kpi-accent-cyan">
+        <span class="kpi-label">Average FPS</span>
+        <span class="kpi-value mono" id="anAvgFps">0.0</span>
+        <span class="kpi-meta">Processing throughput</span>
+    </div>
+    <div class="kpi-card kpi-accent-amber">
+        <span class="kpi-label">Signal Switches</span>
+        <span class="kpi-value mono" id="anSignalSwitches">0</span>
+        <span class="kpi-meta">Recorded transitions</span>
+    </div>
+</div>
+
+<div class="grid-2">
+    <div class="card">
+        <div class="card-header"><h2 class="card-title">Total Vehicles &amp; Lane Volume Over Time</h2></div>
+        <div class="chart-box"><canvas id="chartVolumeTime"></canvas></div>
+    </div>
+    <div class="card">
+        <div class="card-header"><h2 class="card-title">Vehicle Category Distribution</h2></div>
+        <div class="chart-box"><canvas id="chartCategoryDist"></canvas></div>
+    </div>
+</div>
+
+<div class="grid-3 mt-16">
+    <div class="card">
+        <div class="card-header"><h2 class="card-title">Traffic Density by Direction (%)</h2></div>
+        <div class="chart-box-sm"><canvas id="chartDensityDir"></canvas></div>
+    </div>
+    <div class="card">
+        <div class="card-header"><h2 class="card-title">Average Waiting Time (s)</h2></div>
+        <div class="chart-box-sm"><canvas id="chartWaitDir"></canvas></div>
+    </div>
+    <div class="card">
+        <div class="card-header"><h2 class="card-title">Green-Light Allocation (s)</h2></div>
+        <div class="chart-box-sm"><canvas id="chartGreenAlloc"></canvas></div>
+    </div>
+</div>
+
+<div class="card mt-16">
+    <div class="card-header">
+        <div>
+            <h2 class="card-title">Signal Switching History</h2>
+            <p class="card-subtitle">Filtered audit log stored in SQLite</p>
+        </div>
+    </div>
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>Timestamp</th>
+                    <th>From</th>
+                    <th>To</th>
+                    <th>Phase</th>
+                    <th>Duration</th>
+                    <th>Mode</th>
+                    <th>Wait (s)</th>
+                    <th>Reason</th>
+                </tr>
+            </thead>
+            <tbody id="analyticsSignalHistoryBody">
+                <tr><td colspan="8" style="text-align:center;color:var(--text-muted);">No signal history records yet.</td></tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="{{ url_for('static', filename='js/charts.js') }}" defer></script>
+{% endblock %}

@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+{% block title %}Vehicle Detection | Smart Traffic Management System{% endblock %}
+{% block page_title %}Vehicle Detection &amp; Tracking{% endblock %}
+
+{% block content %}
+<div class="grid-4">
+    <div class="kpi-card kpi-accent-blue">
+        <span class="kpi-label">Model</span>
+        <span class="kpi-value" style="font-size:20px;" id="detModelName">yolov8n.pt</span>
+        <span class="kpi-meta" id="detModelStatus">Ready</span>
+    </div>
+    <div class="kpi-card kpi-accent-cyan">
+        <span class="kpi-label">Device</span>
+        <span class="kpi-value" style="font-size:20px;" id="detDevice">cpu</span>
+        <span class="kpi-meta">Auto CUDA detection</span>
+    </div>
+    <div class="kpi-card kpi-accent-amber">
+        <span class="kpi-label">Confidence Threshold</span>
+        <span class="kpi-value" style="font-size:20px;" id="detConfThresh">0.35</span>
+        <span class="kpi-meta">Configurable in Settings</span>
+    </div>
+    <div class="kpi-card kpi-accent-green">
+        <span class="kpi-label">Currently Tracked</span>
+        <span class="kpi-value" style="font-size:20px;" id="detTrackedCount">0</span>
+        <span class="kpi-meta">Total unique: <strong id="detTotalUnique">0</strong></span>
+    </div>
+</div>
+
+<div class="grid-2 mt-16">
+    <div class="card">
+        <div class="card-header">
+            <div>
+                <h2 class="card-title">Live Annotated Feed</h2>
+                <p class="card-subtitle">Active tracker output with persistent vehicle IDs</p>
+            </div>
+            <a href="{{ url_for('monitoring.monitoring_page') }}" class="btn btn-sm btn-primary">Open Monitoring Controls</a>
+        </div>
+        <div class="stream-viewport">
+            <img src="{{ url_for('monitoring.video_feed') }}" alt="Vehicle Detection Feed">
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-header">
+            <div>
+                <h2 class="card-title">Counts by Category</h2>
+                <p class="card-subtitle">Filtered COCO classes: car, motorcycle, bus, truck</p>
+            </div>
+        </div>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Category</th>
+                        <th>Active in Frame</th>
+                        <th>Cumulative Unique</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr><td>Car</td><td class="mono" id="detActCar">0</td><td class="mono" id="detTotCar">0</td></tr>
+                    <tr><td>Motorcycle</td><td class="mono" id="detActMoto">0</td><td class="mono" id="detTotMoto">0</td></tr>
+                    <tr><td>Bus</td><td class="mono" id="detActBus">0</td><td class="mono" id="detTotBus">0</td></tr>
+                    <tr><td>Truck</td><td class="mono" id="detActTruck">0</td><td class="mono" id="detTotTruck">0</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<div class="card mt-16">
+    <div class="card-header">
+        <div>
+            <h2 class="card-title">Active Tracked Objects</h2>
+            <p class="card-subtitle">Real-time list of detected vehicles, confidence scores, and assigned directions</p>
+        </div>
+    </div>
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>Track ID</th>
+                    <th>Category</th>
+                    <th>Confidence</th>
+                    <th>Direction</th>
+                    <th>Bounding Box [x1, y1, x2, y2]</th>
+                </tr>
+            </thead>
+            <tbody id="detectionsTableBody">
+                <tr><td colspan="5" style="color:var(--text-muted);text-align:center;">No active detections yet. Start Demo Simulation or upload a video/image.</td></tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

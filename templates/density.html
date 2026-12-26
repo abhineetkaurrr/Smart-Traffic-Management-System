@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+{% block title %}Traffic Density | Smart Traffic Management System{% endblock %}
+{% block page_title %}Lane-wise Traffic Density Estimation{% endblock %}
+
+{% block content %}
+<div class="card mb-16">
+    <div class="card-header">
+        <div>
+            <h2 class="card-title">Overall Intersection Congestion</h2>
+            <p class="card-subtitle">Calculated using configurable lane capacities and density thresholds</p>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px;">
+            <span class="mono" style="font-size:20px;font-weight:700;" id="denOverallPct">0%</span>
+            <span class="badge level-LOW" id="denOverallBadge">LOW</span>
+        </div>
+    </div>
+    <div class="progress-track" style="height:12px;">
+        <div class="progress-fill LOW" id="denOverallBar" style="width:0%;"></div>
+    </div>
+    <div style="display:flex;justify-content:space-between;margin-top:8px;font-size:11.5px;color:var(--text-muted);" id="denThresholdLegend">
+        <span>LOW: &lt; 25%</span>
+        <span>MEDIUM: 25% – 50%</span>
+        <span>HIGH: 50% – 75%</span>
+        <span>CRITICAL: &ge; 75%</span>
+    </div>
+</div>
+
+<div class="grid-4">
+    {% for d in ['NORTH', 'EAST', 'SOUTH', 'WEST'] %}
+    <div class="card">
+        <div class="card-header" style="margin-bottom:10px;">
+            <span class="lane-card-dir" style="font-size:15px;">{{ d }}</span>
+            <span class="badge level-LOW" id="denBadge-{{ d }}">LOW</span>
+        </div>
+        <div style="font-size:32px;font-weight:700;" class="mono" id="denPct-{{ d }}">0%</div>
+        <div class="progress-track" style="margin:10px 0;">
+            <div class="progress-fill LOW" id="denBar-{{ d }}" style="width:0%"></div>
+        </div>
+        <div class="telemetry-row">
+            <span style="color:var(--text-secondary)">Vehicles in Lane</span>
+            <strong class="mono" id="denCount-{{ d }}">0</strong>
+        </div>
+        <div class="telemetry-row">
+            <span style="color:var(--text-secondary)">Lane Capacity</span>
+            <strong class="mono" id="denCap-{{ d }}">15</strong>
+        </div>
+        <div class="telemetry-row">
+            <span style="color:var(--text-secondary)">Waiting Time</span>
+            <strong class="mono" id="denWait-{{ d }}">0.0s</strong>
+        </div>
+        <div class="telemetry-row">
+            <span style="color:var(--text-secondary)">Priority Score</span>
+            <strong class="mono" id="denScore-{{ d }}">0.00</strong>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+<div class="grid-2 mt-16">
+    <div class="card">
+        <div class="card-header">
+            <h2 class="card-title">Density Comparison by Direction</h2>
+        </div>
+        <div class="chart-box">
+            <canvas id="densityBarChart"></canvas>
+        </div>
+    </div>
+    <div class="card">
+        <div class="card-header">
+            <div>
+                <h2 class="card-title">Active ROI Preset</h2>
+                <p class="card-subtitle">Perspective preset: <strong id="denPresetName">four_way_intersection</strong></p>
+            </div>
+            <a href="{{ url_for('settings.settings_page') }}" class="btn btn-sm btn-outline">Configure ROIs</a>
+        </div>
+        <div class="table-wrap">
+            <table>
+                <thead><tr><th>Direction</th><th>Normalized Polygon Vertices</th></tr></thead>
+                <tbody id="roiPolygonTableBody"></tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="{{ url_for('static', filename='js/charts.js') }}" defer></script>
+{% endblock %}
