@@ -226,7 +226,7 @@ See [docs/algorithm_explanation.md](docs/algorithm_explanation.md) for equations
 
 ## Screenshots
 
-*(Add screenshots of your running deployment inside `docs/screenshots/` and link them here.)*
+
 
 - `Overview Dashboard` — KPI cards, visual 4-way intersection, lane density bars, upcoming signal phases
 - `Live Traffic Monitoring` — MJPEG stream with bounding boxes, video/image dropzones, FPS telemetry
